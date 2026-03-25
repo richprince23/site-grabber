@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Grabber</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .checkbox-card:checked + label { border-color: #2563eb; background-color: #eff6ff; color: #1d4ed8; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 min-h-screen pb-10">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="mb-8 text-center text-slate-950">
+            <h1 class="text-5xl font-extrabold tracking-tight mb-1">Site Grabber</h1>
+            <p class="text-slate-500 text-lg">Precision tool for mass file extraction.</p>
+        </header>
+
+        <!-- Configuration Section -->
+        <main class="bg-white rounded-[32px] p-8 mb-8 shadow-sm">
+            <div class="space-y-6">
+                <!-- URL Input -->
+                <div class="space-y-2">
+                    <label for="url" class="text-xs font-bold text-slate-400 uppercase tracking-widest">Target URL</label>
+                    <input type="url" id="url" placeholder="https://example.com/resources" 
+                           class="w-full px-5 py-3.5 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-blue-500/10 focus:bg-white transition-all text-lg outline-none">
+                </div>
+
+                <!-- File Types -->
+                <div class="space-y-3">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">File Categories</label>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="relative">
+                            <input type="checkbox" id="type-images" class="hidden peer" value="jpg,jpeg,png,gif,webp">
+                            <label for="type-images" class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border-2 border-transparent peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 cursor-pointer transition-all hover:bg-slate-100">
+                                <span class="font-bold text-sm leading-tight">Images</span>
+                                <span class="text-[10px] opacity-60">JPG, PNG...</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="checkbox" id="type-docs" class="hidden peer" value="pdf,doc,docx,xls,xlsx,ppt,pptx" checked>
+                            <label for="type-docs" class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border-2 border-transparent peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 cursor-pointer transition-all hover:bg-slate-100">
+                                <span class="font-bold text-sm leading-tight">Docs</span>
+                                <span class="text-[10px] opacity-60">PDF, DOC...</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="checkbox" id="type-vid" class="hidden peer" value="mp4,mov,avi,mkv">
+                            <label for="type-vid" class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border-2 border-transparent peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 cursor-pointer transition-all hover:bg-slate-100">
+                                <span class="font-bold text-sm leading-tight">Video</span>
+                                <span class="text-[10px] opacity-60">MP4, MOV...</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="checkbox" id="type-zip" class="hidden peer" value="zip,rar,7z,tar,gz">
+                            <label for="type-zip" class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border-2 border-transparent peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 cursor-pointer transition-all hover:bg-slate-100">
+                                <span class="font-bold text-sm leading-tight">Archive</span>
+                                <span class="text-[10px] opacity-60">ZIP, RAR...</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patterns & Filters -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-4">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Inclusion (Include only if name contains...)</label>
+                            <input type="text" id="include-patterns" placeholder="e.g. chapter, lesson" 
+                                   class="w-full px-5 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-blue-500/10 focus:bg-white transition-all text-sm outline-none">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Exclusion (Exclude if name contains...)</label>
+                            <input type="text" id="exclude-patterns" placeholder="e.g. thumb, preview" 
+                                   class="w-full px-5 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-red-500/10 focus:bg-white transition-all text-sm outline-none">
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="space-y-2">
+                                <label for="min_size" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Min (MB)</label>
+                                <input type="number" id="min_size" value="0.1" step="0.1" class="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-blue-500/10 transition-all text-sm outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="max_size" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max (MB)</label>
+                                <input type="number" id="max_size" value="100" class="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-blue-500/10 transition-all text-sm outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label for="limit" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Limit</label>
+                                <input type="number" id="limit" value="500" class="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-blue-500/10 transition-all text-sm outline-none">
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Custom Extensions</label>
+                            <input type="text" id="custom-extensions" placeholder="e.g. iso, dmg" 
+                                   class="w-full px-5 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-blue-500/10 focus:bg-white transition-all text-sm outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deep Scan -->
+                <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl cursor-pointer hover:bg-slate-100 transition-all" onclick="document.getElementById('scan_subpages').click()">
+                    <input type="checkbox" id="scan_subpages" class="w-6 h-6 rounded-lg border-slate-300 text-blue-600 cursor-pointer">
+                    <div class="flex-1">
+                        <span class="text-slate-900 font-bold text-sm block leading-none">Deep Scan</span>
+                        <span class="text-slate-400 text-[10px]">Follow internal links to find nested files (slower but more thorough)</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3 pt-2">
+                    <button id="scrape-btn" class="flex-1 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl transition-all text-xl flex items-center justify-center gap-3">
+                        <span id="btn-text">Start Grabber</span>
+                        <div id="loading-spinner" class="hidden animate-spin h-5 w-5 border-3 border-white border-t-transparent rounded-full"></div>
+                    </button>
+                    <button id="stop-btn" class="hidden px-6 py-4 bg-red-50 text-red-600 hover:bg-red-100 font-bold rounded-2xl transition-all">Stop</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Results -->
+        <section id="results-container" class="hidden space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-1">
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="select-all" class="w-6 h-6 rounded-lg border-slate-300 text-blue-600 cursor-pointer">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-950">Found Files</h2>
+                        <p id="results-summary" class="text-slate-400 text-xs font-bold uppercase tracking-wider"></p>
+                    </div>
+                </div>
+                <div class="flex-1 max-w-sm relative">
+                    <input type="text" id="search-filter" placeholder="Quick filter results..." 
+                           class="w-full pl-10 pr-4 py-3 bg-white rounded-xl border-0 shadow-sm focus:ring-2 focus:ring-blue-500/10 transition-all text-sm font-medium outline-none">
+                    <div class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                </div>
+                <button id="download-selected-btn" class="px-6 py-3 bg-slate-950 hover:bg-slate-900 text-white font-bold rounded-xl transition-all disabled:opacity-30 text-sm whitespace-nowrap">
+                    Download Selected
+                </button>
+            </div>
+
+            <div id="results-list" class="grid grid-cols-1 gap-2">
+                <!-- Data -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const scrapeBtn = document.getElementById('scrape-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const btnText = document.getElementById('btn-text');
+        const spinner = document.getElementById('loading-spinner');
+        const resultsContainer = document.getElementById('results-container');
+        const resultsList = document.getElementById('results-list');
+        const downloadSelectedBtn = document.getElementById('download-selected-btn');
+        const selectAllCheckbox = document.getElementById('select-all');
+        const searchInput = document.getElementById('search-filter');
+        const resultsSummary = document.getElementById('results-summary');
+
+        let currentResults = [];
+        let controller = null;
+
+        scrapeBtn.addEventListener('click', async () => {
+            const url = document.getElementById('url').value;
+            const max_size = document.getElementById('max_size').value;
+            const min_size = document.getElementById('min_size').value;
+            const limit = document.getElementById('limit').value;
+            const scan_subpages = document.getElementById('scan_subpages').checked;
+            const exclude_patterns = document.getElementById('exclude-patterns').value;
+            const include_patterns = document.getElementById('include-patterns').value;
+            
+            let extensions = [];
+            ['type-images', 'type-docs', 'type-vid', 'type-zip'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el.checked) extensions.push(...el.value.split(','));
+            });
+            const custom = document.getElementById('custom-extensions').value;
+            if (custom) extensions.push(...custom.split(',').map(e => e.trim()));
+            
+            if (!url) return alert('Enter URL');
+            if (extensions.length === 0) return alert('Select file types');
+
+            controller = new AbortController();
+            scrapeBtn.disabled = true;
+            btnText.textContent = "Processing...";
+            spinner.classList.remove('hidden');
+            stopBtn.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+
+            try {
+                const response = await fetch('/api/scrape', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        url, 
+                        extensions: extensions.join(','), 
+                        max_size_mb: parseFloat(max_size),
+                        min_size_mb: parseFloat(min_size),
+                        limit: parseInt(limit),
+                        scan_subpages,
+                        exclude_patterns,
+                        include_patterns
+                    }),
+                    signal: controller.signal
+                });
+
+                const data = await response.json();
+                currentResults = data.results || [];
+                displayResults(currentResults);
+            } catch (err) { if (err.name !== 'AbortError') alert('Failed: ' + err.message); } 
+            finally {
+                scrapeBtn.disabled = false;
+                btnText.textContent = "Start Grabber";
+                spinner.classList.add('hidden');
+                stopBtn.classList.add('hidden');
+                controller = null;
+            }
+        });
+
+        stopBtn.addEventListener('click', () => { if (controller) controller.abort(); });
+        searchInput.addEventListener('input', () => { filterResults(searchInput.value); });
+
+        function filterResults(query) {
+            const filtered = currentResults.filter(f => f.filename.toLowerCase().includes(query.toLowerCase()));
+            renderResults(filtered);
+        }
+
+        function displayResults(files) {
+            resultsContainer.classList.remove('hidden');
+            resultsSummary.textContent = `${files.length} match(es)`;
+            renderResults(files);
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderResults(files) {
+            resultsList.innerHTML = '';
+            if (files.length === 0) {
+                resultsList.innerHTML = '<div class="p-12 text-center text-slate-400 bg-white rounded-2xl font-bold">No results match your criteria.</div>';
+                return;
+            }
+
+            files.forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3.5 bg-white rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 group';
+                item.innerHTML = `
+                    <div class="flex items-center gap-4 min-w-0">
+                        <input type="checkbox" class="file-checkbox w-5 h-5 rounded border-slate-300 text-blue-600 cursor-pointer" data-url="${file.url}" checked>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-slate-900 text-sm truncate">${file.filename}</h3>
+                            <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight flex items-center gap-2">
+                                <span class="text-blue-600">${file.content_type.split('/')[1] || 'FILE'}</span>
+                                <span class="opacity-30">•</span>
+                                <span>${file.size_mb} MB</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="${file.url}" target="_blank" download="${file.filename}" class="p-2 text-slate-200 hover:text-blue-600 hover:bg-white rounded-lg transition-all group-hover:text-slate-400">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </a>
+                `;
+                resultsList.appendChild(item);
+            });
+            updateDownloadBtnState();
+        }
+
+        selectAllCheckbox.addEventListener('change', () => {
+            document.querySelectorAll('.file-checkbox').forEach(cb => cb.checked = selectAllCheckbox.checked);
+            updateDownloadBtnState();
+        });
+
+        resultsList.addEventListener('change', (e) => { if (e.target.classList.contains('file-checkbox')) updateDownloadBtnState(); });
+
+        function updateDownloadBtnState() {
+            const watched = document.querySelectorAll('.file-checkbox:checked');
+            downloadSelectedBtn.disabled = watched.length === 0;
+            downloadSelectedBtn.textContent = `Get ZIP (${watched.length})`;
+        }
+
+        downloadSelectedBtn.addEventListener('click', async () => {
+            const checkedBoxes = document.querySelectorAll('.file-checkbox:checked');
+            const urlsToDownload = Array.from(checkedBoxes).map(cb => cb.dataset.url);
+            if (urlsToDownload.length === 0) return;
+            downloadSelectedBtn.disabled = true;
+            downloadSelectedBtn.textContent = "Bundling...";
+            try {
+                const response = await fetch('/api/download-zip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urls: urlsToDownload })
+                });
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'files.zip'; document.body.appendChild(a); a.click(); a.remove();
+            } catch (err) { alert('Failed: ' + err.message); } 
+            finally { updateDownloadBtnState(); }
+        });
+    </script>
+</body>
+</html>
