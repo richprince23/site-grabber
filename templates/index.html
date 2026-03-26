@@ -128,11 +128,15 @@
         <!-- Results -->
         <section id="results-container" class="hidden space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-1">
-                <div class="flex items-center gap-3">
-                    <input type="checkbox" id="select-all" class="w-6 h-6 rounded-lg border-slate-300 text-blue-600 cursor-pointer">
+                <div class="flex items-center gap-4">
                     <div>
                         <h2 class="text-xl font-extrabold text-slate-950">Found Files</h2>
-                        <p id="results-summary" class="text-slate-400 text-xs font-bold uppercase tracking-wider"></p>
+                        <div class="flex items-center gap-3">
+                            <p id="results-summary" class="text-slate-400 text-xs font-bold uppercase tracking-wider"></p>
+                            <span class="text-slate-200">|</span>
+                            <button id="multi-select-all" class="text-blue-600 hover:text-blue-700 text-[10px] font-bold uppercase tracking-wider">Select All</button>
+                            <button id="multi-deselect-all" class="text-slate-400 hover:text-slate-600 text-[10px] font-bold uppercase tracking-wider">Deselect All</button>
+                        </div>
                     </div>
                 </div>
                 <div class="flex-1 max-w-sm relative">
@@ -161,7 +165,8 @@
         const resultsContainer = document.getElementById('results-container');
         const resultsList = document.getElementById('results-list');
         const downloadSelectedBtn = document.getElementById('download-selected-btn');
-        const selectAllCheckbox = document.getElementById('select-all');
+        const selectAllBtn = document.getElementById('multi-select-all');
+        const deselectAllBtn = document.getElementById('multi-deselect-all');
         const searchInput = document.getElementById('search-filter');
         const resultsSummary = document.getElementById('results-summary');
 
@@ -213,7 +218,7 @@
                 });
 
                 const data = await response.json();
-                currentResults = data.results || [];
+                currentResults = (data.results || []).map(file => ({ ...file, checked: true }));
                 displayResults(currentResults);
             } catch (err) { if (err.name !== 'AbortError') alert('Failed: ' + err.message); } 
             finally {
@@ -252,7 +257,7 @@
                 item.className = 'flex items-center justify-between p-3.5 bg-white rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 group';
                 item.innerHTML = `
                     <div class="flex items-center gap-4 min-w-0">
-                        <input type="checkbox" class="file-checkbox w-5 h-5 rounded border-slate-300 text-blue-600 cursor-pointer" data-url="${file.url}" checked>
+                        <input type="checkbox" class="file-checkbox w-5 h-5 rounded border-slate-300 text-blue-600 cursor-pointer" data-url="${file.url}" ${file.checked ? 'checked' : ''}>
                         <div class="min-w-0">
                             <h3 class="font-bold text-slate-900 text-sm truncate">${file.filename}</h3>
                             <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight flex items-center gap-2">
@@ -271,12 +276,32 @@
             updateDownloadBtnState();
         }
 
-        selectAllCheckbox.addEventListener('change', () => {
-            document.querySelectorAll('.file-checkbox').forEach(cb => cb.checked = selectAllCheckbox.checked);
+        function updateCheckedState(isChecked) {
+            const query = searchInput.value.toLowerCase();
+            
+            // Update state ONLY for currently visible (filtered) items
+            currentResults.forEach(f => {
+                if (f.filename.toLowerCase().includes(query)) {
+                    f.checked = isChecked;
+                }
+            });
+            
+            // Update the UI checkboxes
+            document.querySelectorAll('.file-checkbox').forEach(cb => cb.checked = isChecked);
             updateDownloadBtnState();
-        });
+        }
 
-        resultsList.addEventListener('change', (e) => { if (e.target.classList.contains('file-checkbox')) updateDownloadBtnState(); });
+        selectAllBtn.addEventListener('click', () => updateCheckedState(true));
+        deselectAllBtn.addEventListener('click', () => updateCheckedState(false));
+
+        resultsList.addEventListener('change', (e) => { 
+            if (e.target.classList.contains('file-checkbox')) {
+                const url = e.target.dataset.url;
+                const file = currentResults.find(f => f.url === url);
+                if (file) file.checked = e.target.checked;
+                updateDownloadBtnState(); 
+            }
+        });
 
         function updateDownloadBtnState() {
             const watched = document.querySelectorAll('.file-checkbox:checked');

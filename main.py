@@ -1,5 +1,6 @@
 import sys
 import os
+import argparse
 
 # Add local libs to path if they exist
 local_libs = "/tmp/site-grabber-libs"
@@ -31,16 +32,21 @@ logger = logging.getLogger(__name__)
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Global error: {exc}", exc_info=True)
-    return HTMLResponse(content="Internal Server Error", status_code=500)
+    import traceback
+    error_msg = f"Unhandled exception: {str(exc)}"
+    logger.error(f"{error_msg}\n{traceback.format_exc()}")
+    return HTMLResponse(content=f"<html><body><h1>Internal Server Error</h1><pre>{error_msg}</pre></body></html>", status_code=500)
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     try:
-        return templates.TemplateResponse("index.html", {"request": request})
+        logger.info("Serving index page")
+        response = templates.TemplateResponse(request=request, name="index.html")
+        return response
     except Exception as e:
-        logger.error(f"Template rendering error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        import traceback
+        logger.error(f"Template rendering error: {e}\n{traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"Render Error: {str(e)}")
 
 class ScrapeRequest(BaseModel):
     url: str
@@ -109,5 +115,11 @@ async def download_zip(request: DownloadRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8000))
+    parser = argparse.ArgumentParser(description="Run the Site Grabber server.")
+    parser.add_argument("--port", type=int, help="Port to run the server on")
+    args = parser.parse_args()
+
+    # Priority: Command line argument > Environment variable > Default (8000)
+    port = args.port or int(os.environ.get("PORT", 8000))
+    
     uvicorn.run(app, host="0.0.0.0", port=port)
